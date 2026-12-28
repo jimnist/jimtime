@@ -276,7 +276,7 @@ $ jimtime invoice finalize --client acme --last-month
 ...
 Finalize invoice 2026-004 and email it? [y/N] y
 
-Finalized invoice 2026-004: .../invoices/2026/2026-004.pdf
+Finalized invoice 2026-004: .../invoices/2026/Invoice 2026-004.pdf
 Emailed to billing@acme.example
 Uploaded to dropbox: /Invoices/Invoice 2026-004.pdf
 ```
@@ -320,8 +320,8 @@ Imported records keep Harvest's own line items, discounts and amount, since what
 It needs the `HARVEST_*` credentials and the Harvest ids in harvest.toml (which `config migrate` writes), and it can be re-run to pick up changes, such as an invoice getting paid.
 
 Numbers default to `{year}-{seq:03}` (`2026-004`), restarting each year; set `invoice.number_format` and `invoice.start_seq` to continue an existing sequence.
-The PDF goes out (email attachment, cloud copies) as `Invoice 2026-004.pdf` by default; set `invoice.file_name` to name it your way, e.g. `"yourname_invoice_{number}.pdf"` (placeholders `{number}`, `{year}`, `{client}`, `{issue_date}`).
-The copy in the data repo is always `invoices/YYYY/<number>.pdf`, which is what `invoice open` and `invoice send` use, so leave those names alone.
+The PDF is named `Invoice 2026-004.pdf` by default, in the data repo and wherever it goes (email attachment, cloud copies); set `invoice.file_name` to name it your way, e.g. `"yourname_invoice_{number}.pdf"` (placeholders `{number}`, `{year}`, `{client}`, `{issue_date}`).
+The name is recorded on the invoice when it is finalized, so changing `invoice.file_name` later only affects new invoices; invoices finalized before jimtime recorded it keep `invoices/YYYY/<number>.pdf`.
 Finalizing requires a successful pull when the data repo has a remote, so the next number is always the real next number.
 
 Coming from Harvest invoicing, carry its numbers on instead:
@@ -471,7 +471,7 @@ $JIMTIME_HOME/
   config/templates/                 your invoice templates (optional)
   entries/YYYY/MM/YYYY-MM-DD.json   the time, one file per day
   invoices/YYYY/<number>.json       each invoice's record
-  invoices/YYYY/<number>.pdf        ...and its PDF
+  invoices/YYYY/<file_name>.pdf     ...and its PDF, named by invoice.file_name
 ```
 
 A day file looks like this: [[ADR-0002](docs/adr/0002-per-day-json-store.md)]

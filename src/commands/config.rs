@@ -573,7 +573,7 @@ name = ""
 # number_format = "{year}-{seq:03}"
 # start_seq = 1
 # due_days = 30
-# file_name = "Invoice {number}.pdf"  # attachment name; also {year}, {client}, {issue_date}
+# file_name = "Invoice {number}.pdf"  # PDF name, stored and sent; also {year}, {client}, {issue_date}
 # template = "templates/invoice.html"   # relative to this config dir
 # To carry on Harvest's invoice numbers (e.g. 041 -> 042), match its format
 # here and set numbering = true in harvest.toml:
@@ -617,7 +617,7 @@ name = "Your Name"
 # number_format = "{year}-{seq:03}"
 # start_seq = 1
 # due_days = 30
-# file_name = "Invoice {number}.pdf"  # attachment name; also {year}, {client}, {issue_date}
+# file_name = "Invoice {number}.pdf"  # PDF name, stored and sent; also {year}, {client}, {issue_date}
 # template = "templates/invoice.html"   # relative to this config dir
 
 # Email invoices from jimtime; leave [email] out to send them yourself.
