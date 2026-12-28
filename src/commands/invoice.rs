@@ -381,6 +381,9 @@ async fn finalize(scope: &Scope, confirm: Option<&str>, no_send: bool, no_open: 
     }
 
     // The point of no return: lock the entries, then record the invoice.
+    // The stored PDF takes the client-facing name, recorded so a later
+    // `invoice.file_name` change can't orphan it.
+    i.pdf_file = Some(i.pdf_name(&config)?);
     inv::set_entry_invoice(&i.lines, &number, true)?;
     i.save()?;
     let pdf = i.pdf_path()?;

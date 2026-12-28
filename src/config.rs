@@ -75,10 +75,10 @@ pub struct InvoiceSettings {
     pub chrome: Option<String>,
     /// Free text printed on every invoice (e.g. "Thank you!").
     pub notes: Option<String>,
-    /// The PDF's name as the client sees it: the email attachment and the
-    /// cloud copies. `{number}`, `{year}`, `{client}` (the client key) and
-    /// `{issue_date}` placeholders. The copy in the data repo is always
-    /// `invoices/YYYY/<number>.pdf`.
+    /// The PDF's name: the email attachment, the cloud copies, and the copy
+    /// in the data repo (`invoices/YYYY/`, recorded on the invoice at
+    /// finalize). `{number}`, `{year}`, `{client}` (the client key) and
+    /// `{issue_date}` placeholders.
     #[serde(default = "default_file_name")]
     pub file_name: String,
 }

@@ -209,6 +209,8 @@ fn record_for(
             tax2_percent: hinv.tax2,
             tax2_amount: hinv.tax2_amount,
         }),
+        // Keep a renamed stored PDF's name across re-imports.
+        pdf_file: existing.and_then(|e| e.pdf_file.clone()),
     })
 }
 

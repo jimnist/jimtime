@@ -64,6 +64,11 @@ pub struct Invoice {
     /// time it covered (Harvest lines can be edited, and discounted). [ADR-0011]
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub harvest: Option<HarvestSnapshot>,
+    /// The stored PDF's file name in `invoices/YYYY/`, recorded at finalize
+    /// from `invoice.file_name` so a later config change can't orphan it.
+    /// Absent on invoices finalized before it was recorded: `<number>.pdf`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub pdf_file: Option<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -254,6 +259,7 @@ impl Invoice {
             paid_date: None,
             source: Source::Jimtime,
             harvest: None,
+            pdf_file: None,
         })
     }
 
@@ -340,7 +346,14 @@ impl Invoice {
     }
 
     pub fn pdf_path(&self) -> Result<PathBuf> {
-        Ok(year_dir(self.year)?.join(format!("{}.pdf", self.number)))
+        Ok(year_dir(self.year)?.join(self.stored_pdf_name()))
+    }
+
+    /// The stored PDF's file name: the one recorded at finalize, else `<number>.pdf`.
+    pub fn stored_pdf_name(&self) -> String {
+        self.pdf_file
+            .clone()
+            .unwrap_or_else(|| format!("{}.pdf", self.number))
     }
 
     /// The PDF's file name when attached or uploaded (`invoice.file_name`).
@@ -628,6 +641,25 @@ mod tests {
         i.number = number.into();
         i.seq = seq;
         i
+    }
+
+    #[test]
+    fn stored_pdf_keeps_the_name_recorded_at_finalize() {
+        let mut i = inv("039", 2026, 39);
+        // Invoices finalized before the name was recorded stay <number>.pdf.
+        assert_eq!(i.stored_pdf_name(), "039.pdf");
+        i.pdf_file = Some("jimnist_invoice_039.pdf".into());
+        assert_eq!(i.stored_pdf_name(), "jimnist_invoice_039.pdf");
+    }
+
+    #[test]
+    fn recorded_pdf_name_round_trips_and_is_omitted_when_absent() {
+        let mut i = inv("039", 2026, 39);
+        let json = serde_json::to_string(&i).unwrap();
+        assert!(!json.contains("pdf_file"), "old records stay unchanged");
+        i.pdf_file = Some("jimnist_invoice_039.pdf".into());
+        let back: Invoice = serde_json::from_str(&serde_json::to_string(&i).unwrap()).unwrap();
+        assert_eq!(back.pdf_file.as_deref(), Some("jimnist_invoice_039.pdf"));
     }
 
     #[test]
