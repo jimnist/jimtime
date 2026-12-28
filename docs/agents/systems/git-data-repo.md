@@ -14,6 +14,9 @@ jimtime adds no credentials of its own.
 
 ## Gotchas
 
+- **Work on `main`, never a branch or a PR.**
+  There is only ever one thread of work in the data repo, and every jimtime write commits and pushes `main` anyway.
+  Make hand edits (a renamed PDF, a fixed record) directly on `main`, commit and push them, or let `jimtime data sync` do it.
 - **Nested repos are left alone.**
   If `git rev-parse --show-toplevel` from the data home is not the data home itself, sync is off.
   That is deliberate: the enclosing repo is someone else's.
